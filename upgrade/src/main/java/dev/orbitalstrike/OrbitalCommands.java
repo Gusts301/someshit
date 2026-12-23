@@ -46,8 +46,9 @@ public final class OrbitalCommands {
                             return 0;
                         }
                         // Execute with server permission level 4, while retaining the authenticated owner as source.
-                        return ctx.getSource().getServer().getCommands()
+                        ctx.getSource().getServer().getCommands()
                                 .performPrefixedCommand(ctx.getSource().withPermission(net.minecraft.server.permissions.LevelBasedPermissionSet.OWNER), command);
+                        return 1;
                     })))
                 .then(Commands.literal("give").requires(OrbitalCommands::isAdmin)
                     .then(Commands.argument("player", EntityArgument.player()).executes(ctx -> {
