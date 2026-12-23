@@ -61,6 +61,15 @@ jobs:
               "isOp(new net.minecraft.server.players.NameAndId(player.getGameProfile().id(), player.getGameProfile().name()))"
           )
           config.write_text(source)
+          # Register the Brigadier commands during mod initialization.
+          main_class = Path("mod/src/main/java/dev/orbitalstrike/OrbitalStrikeMod.java")
+          source = main_class.read_text()
+          init_line = "        config = OrbitalConfig.load();"
+          if "OrbitalCommands.register();" not in source:
+              if init_line not in source:
+                  raise SystemExit("Could not locate OrbitalStrikeMod initialization point")
+              source = source.replace(init_line, init_line + "\n        OrbitalCommands.register();", 1)
+          main_class.write_text(source)
           # NUKE expands a TNT-block particle ring outward over successive ticks.
           strike = Path("mod/src/main/java/dev/orbitalstrike/StrikeManager.java")
           source = strike.read_text()
