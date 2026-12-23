@@ -41,7 +41,7 @@ jobs:
           )
           # The client source set needs the client-side Fabric API modules too.
           api_line = next(line for line in gradle.splitlines() if 'implementation "net.fabricmc.fabric-api:fabric-api:' in line)
-          gradle = gradle.replace(api_line, api_line + "\\n    clientImplementation " + api_line.strip().replace("implementation ", "", 1), 1)
+          gradle = gradle.replace(api_line, api_line + "\n    clientImplementation " + api_line.strip().replace("implementation ", "", 1), 1)
           build.write_text(gradle)
           manifest = Path("mod/src/main/resources/fabric.mod.json")
           data = json.loads(manifest.read_text())
