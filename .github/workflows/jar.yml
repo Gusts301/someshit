@@ -83,6 +83,11 @@ jobs:
               raise SystemExit("Could not locate StrikeManager impact method")
           source = source.replace(method_marker, ring_method + "\n" + method_marker, 1)
           strike.write_text(source)
+          lang = Path("mod/src/main/resources/assets/orbitalstrike/lang/en_us.json")
+          translations = json.loads(lang.read_text())
+          translations["key.orbitalstrike.open_admin"] = "Open Orbital Admin Panel"
+          translations["key.category.orbitalstrike.admin"] = "Orbital Strike"
+          lang.write_text(json.dumps(translations, indent=2) + "\n")
           PY
       - uses: actions/setup-java@v4
         with:
