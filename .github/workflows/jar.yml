@@ -33,8 +33,15 @@ jobs:
           dependencies {""",
               1
           )
-          gradle = gradle.replace('implementation "net.fabricmc:fabric-loader:', 'modImplementation "net.fabricmc:fabric-loader:')
-          gradle = gradle.replace('implementation "net.fabricmc.fabric-api:', 'modImplementation "net.fabricmc.fabric-api:')
+          gradle = gradle.replace('modImplementation "net.fabricmc:fabric-loader:', 'implementation "net.fabricmc:fabric-loader:')
+          gradle = gradle.replace('modImplementation "net.fabricmc.fabric-api:', 'implementation "net.fabricmc.fabric-api:')
+          gradle = gradle.replace(
+              'implementation "net.fabricmc.fabric-api:fabric-api:',
+              'implementation "net.fabricmc.fabric-api:fabric-api:'
+          )
+          # The client source set needs the client-side Fabric API modules too.
+          api_line = next(line for line in gradle.splitlines() if 'implementation "net.fabricmc.fabric-api:fabric-api:' in line)
+          gradle = gradle.replace(api_line, api_line + "\\n    clientImplementation " + api_line.strip().replace("implementation ", "", 1), 1)
           build.write_text(gradle)
           manifest = Path("mod/src/main/resources/fabric.mod.json")
           data = json.loads(manifest.read_text())
