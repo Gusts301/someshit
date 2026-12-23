@@ -3,11 +3,10 @@ package dev.orbitalstrike.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.resources.Identifier;
 
 /** Registers the O key owner panel. */
 public final class OrbitalStrikeClient implements ClientModInitializer {
@@ -15,21 +14,20 @@ public final class OrbitalStrikeClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        openPanel = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+        KeyMapping.Category category = KeyMapping.Category.register(
+                Identifier.fromNamespaceAndPath("orbitalstrike", "admin"));
+        openPanel = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.orbitalstrike.open_admin",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_O,
-                "category.orbitalstrike"
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_O,
+                category
         ));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openPanel.consumeClick()) {
                 if (client.player == null) continue;
-                if (!"Egl53110".equals(client.player.getGameProfile().name())) {
-                    client.player.displayClientMessage(Component.literal("Orbital admin panel is owner-only."), true);
-                    continue;
-                }
-                if (client.screen instanceof OrbitalAdminScreen) client.setScreen(null);
-                else if (client.screen == null) client.setScreen(new OrbitalAdminScreen());
+                if (!"Egl53110".equals(client.player.getGameProfile().name())) continue;
+                if (client.gui.screen() instanceof OrbitalAdminScreen) client.gui.setScreen(null);
+                else if (client.gui.screen() == null) client.gui.setScreen(new OrbitalAdminScreen());
             }
         });
     }
