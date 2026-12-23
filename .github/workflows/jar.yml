@@ -20,3 +20,8 @@ jobs:
           name: orbitalstrike-jar
           path: mod/build/libs/*.jar
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orbitalstrike-source-inspect
+          path: mod/
+          if-no-files-found: error
