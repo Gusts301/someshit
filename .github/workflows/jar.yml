@@ -1,11 +1,11 @@
-name: jar
+name: Orbital Strike Controller 2.0 build
 on: [push, workflow_dispatch]
 jobs:
-  jar:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o orbital-strike-controller-source.zip -d mod
+      - run: mkdir -p mod && zstd -dc orbital-strike-controller-source-2.0.tar.zst | tar -xf - -C mod
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -17,17 +17,16 @@ jobs:
         working-directory: mod
       - uses: actions/upload-artifact@v4
         with:
-          name: orbitalstrike-jar
+          name: orbitalstrike-2.0-jar
           path: mod/build/libs/*.jar
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: orbitalstrike-source-inspect
+          name: orbitalstrike-2.0-source
           path: mod/
           if-no-files-found: error
-
       - uses: actions/upload-artifact@v4
         with:
-          name: orbitalstrike-source-archive
-          path: orbital-strike-controller-source.zip
+          name: orbitalstrike-2.0-source-archive
+          path: orbital-strike-controller-source-2.0.tar.zst
           if-no-files-found: error
