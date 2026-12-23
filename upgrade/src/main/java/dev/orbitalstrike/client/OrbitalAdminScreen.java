@@ -1,7 +1,7 @@
 package dev.orbitalstrike.client;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -58,11 +58,11 @@ public final class OrbitalAdminScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        renderBackground(graphics, mouseX, mouseY, delta);
-        graphics.drawCenteredString(font, title, width / 2, height / 2 - 130, 0xFFFFFF);
-        graphics.drawCenteredString(font, "Owner access: Egl53110 | server validates all actions", width / 2, height / 2 + 88, 0xFFAA55);
-        super.render(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        graphics.centeredText(font, title, width / 2, height / 2 - 130, 0xFFFFFFFF);
+        graphics.centeredText(font, Component.literal("Owner access: Egl53110 | server validates all actions"),
+                width / 2, height / 2 + 88, 0xFFFFAA55);
     }
 
     @Override
