@@ -10,12 +10,32 @@ jobs:
       - name: Apply 2.1 owner panel and metadata
         run: |
           set -e
-          mkdir -p mod/src/main/java/dev/orbitalstrike/client
+          mkdir -p mod/src/client/java/dev/orbitalstrike/client
           cp -r upgrade/src/main/java/dev/orbitalstrike/OrbitalCommands.java mod/src/main/java/dev/orbitalstrike/
-          cp -r upgrade/src/main/java/dev/orbitalstrike/client/*.java mod/src/main/java/dev/orbitalstrike/client/
+          cp -r upgrade/src/main/java/dev/orbitalstrike/client/*.java mod/src/client/java/dev/orbitalstrike/client/
           python3 - <<'PY'
           from pathlib import Path
           import json
+          build = Path("mod/build.gradle")
+          gradle = build.read_text()
+          gradle = gradle.replace(
+              "dependencies {",
+              """loom {
+              splitEnvironmentSourceSets()
+              mods {
+                  orbitalstrike {
+                      sourceSet sourceSets.main
+                      sourceSet sourceSets.client
+                  }
+              }
+          }
+
+          dependencies {""",
+              1
+          )
+          gradle = gradle.replace('implementation "net.fabricmc:fabric-loader:', 'modImplementation "net.fabricmc:fabric-loader:')
+          gradle = gradle.replace('implementation "net.fabricmc.fabric-api:', 'modImplementation "net.fabricmc.fabric-api:')
+          build.write_text(gradle)
           manifest = Path("mod/src/main/resources/fabric.mod.json")
           data = json.loads(manifest.read_text())
           data["version"] = "2.1.0"
