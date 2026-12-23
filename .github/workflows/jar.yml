@@ -1,0 +1,22 @@
+name: jar
+on: [push, workflow_dispatch]
+jobs:
+  jar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o orbital-strike-controller-source.zip -d mod
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.9.2'
+      - run: gradle build --stacktrace
+        working-directory: mod
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orbitalstrike-jar
+          path: mod/build/libs/*.jar
+          if-no-files-found: error
