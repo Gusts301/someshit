@@ -60,6 +60,29 @@ jobs:
               "isOp(new net.minecraft.server.players.NameAndId(player.getGameProfile().id(), player.getGameProfile().name()))"
           )
           config.write_text(source)
+          # NUKE expands a TNT-block particle ring outward over successive ticks.
+          strike = Path("mod/src/main/java/dev/orbitalstrike/StrikeManager.java")
+          source = strike.read_text()
+          source = source.replace(
+              "if (age == DESCENT_TICKS) impact();",
+              "if (age == DESCENT_TICKS) impact();\\n            if (!stab && age > DESCENT_TICKS && age <= DESCENT_TICKS + radius) drawNukeRing(age - DESCENT_TICKS);"
+          )
+          ring_method = "\\n".join([
+              "        private void drawNukeRing(int ring) {",
+              "            var tnt = new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, Blocks.TNT.defaultBlockState());",
+              "            int points = Math.max(24, ring * 12);",
+              "            for (int i = 0; i < points; i++) {",
+              "                double angle = (Math.PI * 2.0 * i) / points;",
+              "                particle(level, tnt, impact.x + Math.cos(angle) * ring, impact.y + 0.15, impact.z + Math.sin(angle) * ring, 1, 0.03, 0.01);",
+              "            }",
+              "        }",
+              ""
+          ])
+          method_marker = "        private void impact() {"
+          if method_marker not in source:
+              raise SystemExit("Could not locate StrikeManager impact method")
+          source = source.replace(method_marker, ring_method + "\\n" + method_marker, 1)
+          strike.write_text(source)
           PY
       - uses: actions/setup-java@v4
         with:
