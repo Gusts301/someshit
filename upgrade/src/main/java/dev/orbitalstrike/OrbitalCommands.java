@@ -155,6 +155,7 @@ public final class OrbitalCommands {
             case "nuke-damage" -> c.nukeDamage = Math.max(0, Math.min(10000, c.nukeDamage + amount));
             case "stab-damage" -> c.stabDamage = Math.max(0, Math.min(10000, c.stabDamage + amount));
             case "nuke-radius" -> c.nukeRadius = Rules.clamp(c.nukeRadius + amount, 1, 48);
+            case "stab-radius" -> c.stabRadius = Rules.clamp(c.stabRadius + amount, 0, 4);
             case "range" -> c.range = Rules.clamp(c.range + amount, 8, 512);
             default -> {
                 source.sendFailure(Component.literal("Adjustable: nuke-damage, stab-damage, nuke-radius, range"));
