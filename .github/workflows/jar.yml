@@ -5,7 +5,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir -p mod && zstd -dc orbital-strike-controller-source-2.0.tar.zst | tar -xf - -C mod
+      - run: unzip -o orbital-strike-controller-source.zip -d mod
+      - run: zstd -dc orbital-upgrade-overlay.tar.zst | tar -xf - -C mod
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -24,9 +25,4 @@ jobs:
         with:
           name: orbitalstrike-2.0-source
           path: mod/
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: orbitalstrike-2.0-source-archive
-          path: orbital-strike-controller-source-2.0.tar.zst
           if-no-files-found: error
