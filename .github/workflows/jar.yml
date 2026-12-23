@@ -7,6 +7,22 @@ jobs:
       - uses: actions/checkout@v4
       - run: unzip -o orbital-strike-controller-source.zip -d mod
       - run: zstd -dc orbital-upgrade-overlay.tar.zst | tar -xf - -C mod
+      - name: Fix Minecraft 26.3 operator profile API
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          files = [
+              Path("mod/src/main/java/dev/orbitalstrike/OrbitalCommands.java"),
+              Path("mod/src/main/java/dev/orbitalstrike/OrbitalConfig.java"),
+          ]
+          for path in files:
+              source = path.read_text()
+              source = source.replace(
+                  "isOp(player.getGameProfile())",
+                  "isOp(new net.minecraft.server.players.NameAndId(player.getGameProfile().id(), player.getGameProfile().name()))"
+              )
+              path.write_text(source)
+          PY
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
